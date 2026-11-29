@@ -12,6 +12,12 @@ import type {
   OutlineContent,
   ThesisContent,
 } from "../domain/types.js";
+import {
+  CONTENT_TYPE_IDS,
+  contentTypeOf,
+  isContentTypeId,
+  type ContentTypeId,
+} from "../domain/content-types.js";
 import type { ChatPort } from "./chat.js";
 import { appendStyleToSystem, type StyleProfile } from "../style/index.js";
 import type {
@@ -35,6 +41,10 @@ const briefSchema = z.object({
   purpose: z.string().min(1),
   constraints: z.array(z.string()).optional(),
   tone: z.string().nullable().optional(),
+  contentType: z.string().min(1),
+  typeReason: z.string().min(1),
+  summary: z.string().min(1),
+  missingMaterials: z.array(z.string()).optional(),
 });
 
 const materialsSchema = z.object({
@@ -102,7 +112,10 @@ const finalSchema = z.object({
 });
 
 function briefPrompt(input: BriefInput): string {
-  return `话题：${input.topic}\n\n请生成创作简报：目标读者、写作目的、约束条件、语气。`;
+  const supplied =
+    input.supplied.length === 0 ? "（用户没有提供素材文件）" : input.supplied.join("\n");
+  const typeTable = CONTENT_TYPE_IDS.map((id) => `${id}（${contentTypeOf(id).displayName}）`).join("、");
+  return `话题：${input.topic}\n用户提供的素材：\n${supplied}\n\n请生成创作简报：目标读者、写作目的、约束条件、语气，并判定一个内容类型（只能从：${typeTable}），给出判定理由、不超过三句的核心摘要（用句号分隔），以及缺失材料清单（没有就省略）。`;
 }
 
 function materialsPrompt(input: MaterialsInput): string {
@@ -119,7 +132,12 @@ export const PROMPTS = {
     return `创作简报：\n${JSON.stringify(input.brief)}\n\n可选素材：\n${JSON.stringify(input.materials.items)}\n\n给出 3–5 个论点候选，标出一个推荐论点，并说明风险。`;
   },
   outline(input: OutlineInput): string {
-    return `创作简报：\n${JSON.stringify(input.brief)}\n\n已确认论点：\n${JSON.stringify(input.thesis)}\n\n据此给出文章标题与章节大纲，每章一句目标。`;
+    const brief = input.brief;
+    const typeLine =
+      brief.contentType === undefined
+        ? ""
+        : `内容类型：${brief.contentType}，推荐章节顺序：${contentTypeOf(brief.contentType).defaultSections.join(" → ")}。\n`;
+    return `创作简报：\n${JSON.stringify(brief)}\n\n已确认论点：\n${JSON.stringify(input.thesis)}\n\n${typeLine}据此给出文章标题与章节大纲，每章一句目标。`;
   },
   draft(input: DraftInput): string {
     return `标题：${input.outline.title}\n章节大纲：\n${JSON.stringify(input.outline.chapters)}\n论点：\n${JSON.stringify(input.thesis)}\n\n写完整 Markdown 草稿，正文不少于 1200 字；没有来源支撑的外部事实要标注为未核实。`;
@@ -168,12 +186,20 @@ export function createAiWritingModel(options: AiWritingModelOptions): WritingMod
         schemaName: "CreativeBrief",
       });
       // 领域类型里 constraints/tone 是可省略属性；校验结果要按「缺省就不带」的写法落回。
+      if (!isContentTypeId(brief.contentType)) {
+        throw new Error(`模型返回了未知内容类型：${brief.contentType}`);
+      }
+      const contentType: ContentTypeId = brief.contentType;
       return {
         topic: brief.topic,
         audience: brief.audience,
         purpose: brief.purpose,
         ...(brief.constraints === undefined ? {} : { constraints: brief.constraints }),
         tone: brief.tone ?? null,
+        contentType,
+        typeReason: brief.typeReason,
+        summary: brief.summary,
+        ...(brief.missingMaterials === undefined ? {} : { missingMaterials: brief.missingMaterials }),
       };
     },
 

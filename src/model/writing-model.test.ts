@@ -41,6 +41,9 @@ const BRIEF = {
   audience: "独立开发者",
   purpose: "讲清取舍",
   tone: null,
+  contentType: "practice_tutorial",
+  typeReason: "围绕真实操作给出跟做步骤",
+  summary: "讲清跨端同步的取舍。给出可跟做步骤。标注边界。",
 };
 
 const MATERIALS = { items: [{ name: "素材一", sourcePath: null, note: "说明" }] };
@@ -96,12 +99,15 @@ describe("真实模型适配", () => {
     const { chat, recorded } = createFakeChat(responder);
     const model = createAiWritingModel({ chat });
 
-    const brief = await model.brief({ topic: "跨端同步" });
+    const brief = await model.brief({ topic: "跨端同步", supplied: [] });
     expect(brief).toEqual({
       topic: "跨端同步",
       audience: "独立开发者",
       purpose: "讲清取舍",
       tone: null,
+      contentType: "practice_tutorial",
+      typeReason: "围绕真实操作给出跟做步骤",
+      summary: "讲清跨端同步的取舍。给出可跟做步骤。标注边界。",
     });
     // 领域类型里 constraints 可省略：模型没给就不带这个键
     expect("constraints" in brief).toBe(false);
@@ -145,8 +151,8 @@ describe("真实模型适配", () => {
     const { chat, recorded } = createFakeChat(responder);
     const model = createAiWritingModel({ chat });
 
-    const brief = await model.brief({ topic: "把知识库变成工作台" });
-    expect(PROMPTS.brief({ topic: "把知识库变成工作台" })).toContain("把知识库变成工作台");
+    const brief = await model.brief({ topic: "把知识库变成工作台", supplied: [] });
+    expect(PROMPTS.brief({ topic: "把知识库变成工作台", supplied: [] })).toContain("把知识库变成工作台");
     expect(recorded[0]?.request.prompt).toContain("把知识库变成工作台");
 
     const materials = await model.materials({ topic: "t", supplied: ["notes/a.md", "notes/b.md"] });
@@ -174,7 +180,7 @@ describe("真实模型适配", () => {
       },
     };
     const model = createAiWritingModel({ chat });
-    await expect(model.brief({ topic: "t" })).rejects.toThrow(AppError);
+    await expect(model.brief({ topic: "t", supplied: [] })).rejects.toThrow(AppError);
   });
 
   it("流式端口能把文本、工具调用与用量事件交出去", async () => {
@@ -220,7 +226,7 @@ describe("模型配置校验", () => {
       bodyText: "STYLE_INJECT_MARKER\n短句优先",
     };
     const model = createAiWritingModel({ chat, styleProfile });
-    await model.brief({ topic: "测" });
+    await model.brief({ topic: "测", supplied: [] });
     expect(recorded[0]?.request.system).toContain("STYLE_INJECT_MARKER");
     expect(recorded[0]?.request.system).toContain("写作风格包（demo）");
   });

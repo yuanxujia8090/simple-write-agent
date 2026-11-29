@@ -4,6 +4,12 @@
 
 ---
 
+## 2026-11-14
+
+- P0 编码完成（阶段 2）：内容类型系统（`src/domain/content-types.ts` 8 类型纯数据表）、公共 Markdown 解析模块（`src/shared/md-parse.ts`）、机械检查层（`src/domain/rule-check.ts`，7 条首版规则 + 两层配置 + 豁免白名单）、简报新字段（contentType/typeReason/summary/missingMaterials，旧数据兼容）、导出前机械硬门禁（hard 违规拦下并列出全部违规项）。验证：typecheck 0 错误、292 测试全过、replay 到 exported、build+dist 可运行。[变更记录](2026-11-14-p0-content-type-rule-check.md)
+- v9 对齐规格闭合（阶段 1 完成）：设计文档升级 v2（`docs/design/2026-11-14-v9-alignment.md` §3.1–3.8 核心契约：字数口径与三级阈值、机械检查契约、Issue 结构、状态机、豁免白名单、双计数器、导出快照），ADR 0014/0015 修订 v2（机器 ID、材料清单、D4–D8 要点、耗尽出口表述），新增材料清单附件 `docs/design/2026-11-14-content-type-materials.md` v1.0。
+- 实施计划 `docs/design/2026-11-14-v9-alignment-implementation.md`：sol（gpt-6.1-sol）两轮审查，第二轮判定 B，12 条决策（D1–D8 + S 修订 + P0 依赖前移 + 冲突条款替换）已全部吸收；作者批准 ADR 0014/0015 转 accepted。
+
 ## 2026-10-29
 
 ### 首条写作闭环（固定模型结果）
@@ -236,6 +242,10 @@
 ---
 
 _后续变更追加在最新日期下方，不删除历史记录。_
+
+## 2026-11-05
+
+- README 重写为新人友好版：新增"解决什么问题"、环境要求、快速开始、配置模型（环境变量/config.json 两级）、写作流程图、项目结构说明；底部附开发指南（必读文档顺序、技术选型依据、日常开发循环、关键机制备忘、加新功能标准动作、已知坑）。命令与路径均对照 `src/cli/help.ts`、`src/config/index.ts`、`.gitignore` 核实；`npm test` 实测 281 个用例通过。
 
 ## 2026-11-04
 

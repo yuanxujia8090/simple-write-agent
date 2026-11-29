@@ -33,6 +33,10 @@ import type {
   ThesisContent,
 } from "../domain/types.js";
 import { AppError } from "../shared/errors.js";
+import {
+  resolveRuleConfig,
+  runMechanicalCheck,
+} from "../domain/rule-check.js";
 import { fixedModel, type WritingModel } from "./fixed-model.js";
 import { renderMarkdownToHtml } from "../render/html.js";
 
@@ -220,7 +224,7 @@ export function createWritingGraph(options: WritingGraphOptions) {
   };
 
   const intake = async (state: WritingGraphState) => {
-    const brief = await model.brief({ topic: state.topic });
+    const brief = await model.brief({ topic: state.topic, supplied: state.suppliedMaterials });
     return { briefArtifact: save(state.sessionId, "creative_brief", brief, null) };
   };
 
@@ -355,6 +359,29 @@ export function createWritingGraph(options: WritingGraphOptions) {
     const final = requireGenerated(state.finalArtifact, "终稿");
     // 最后一道防线：门禁到导出之间文件仍可能被改。
     verifyDraftUnchanged(state);
+
+    // 导出前机械硬门禁（设计 §3.6，D6）：批准 ≠ 豁免，独立执行。
+    // P0 无 --waive：存在 hard 违规一律拦下并列出全部违规项。
+    const briefContent = state.briefArtifact === null ? null : state.briefArtifact.content;
+    const config = resolveRuleConfig({
+      contentType: briefContent?.contentType ?? null,
+    });
+    const check = runMechanicalCheck({
+      markdown: final.content.markdown,
+      summary: briefContent?.summary ?? null,
+      artifactId: final.ref.id,
+      config,
+    });
+    const hardIssues = check.issues.filter((issue) => issue.severity === "hard");
+    if (hardIssues.length > 0) {
+      const lines = hardIssues.map((issue) => `- ${issue.ruleId}: ${issue.message}`);
+      throw new AppError(
+        "VALIDATION",
+        `导出被机械检查拦下（${hardIssues.length} 项 hard 违规）：\n${lines.join("\n")}`,
+        `修改正文或调整合法配置后重新确认终稿；软性提示 ${check.issues.length - hardIssues.length} 项不拦截`,
+      );
+    }
+
     const file = files.exportMarkdown({
       workspaceRoot: state.workspaceRoot,
       title: final.content.title,

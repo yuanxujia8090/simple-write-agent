@@ -9,6 +9,7 @@ import type {
   OutlineContent,
   ThesisContent,
 } from "./types.js";
+import { isContentTypeId } from "./content-types.js";
 
 export type ValidationIssue = { code: string; message: string };
 
@@ -42,6 +43,10 @@ function validateBrief(content: CreativeBriefContent, issues: ValidationIssue[])
   }
   if (text(content.purpose) === "") {
     issues.push(issue("brief.purpose", "创作简报缺少写作目的"));
+  }
+  // 新字段（ADR 0014）：提供时校验合法性；缺失按「未指定类型」处理（旧数据兼容），不强制。
+  if (content.contentType !== undefined && !isContentTypeId(content.contentType)) {
+    issues.push(issue("brief.contentType", `未知内容类型：${String(content.contentType)}`));
   }
 }
 

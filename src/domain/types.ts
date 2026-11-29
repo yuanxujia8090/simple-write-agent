@@ -28,12 +28,23 @@ export type ArtifactStatus = "temporary" | "draft" | "rejected";
 
 // ---- 阶段产物内容 ----
 
+export type { ContentTypeId } from "./content-types.js";
+import type { ContentTypeId } from "./content-types.js";
+
 export type CreativeBriefContent = {
   topic: string;
   audience: string;
   purpose: string;
   constraints?: string[];
   tone?: string | null;
+  /** 主类型判定（ADR 0014）；旧数据恢复时可能缺失，按「未指定类型」处理。 */
+  contentType?: ContentTypeId;
+  /** 类型判定理由，随简报一起确认。 */
+  typeReason?: string;
+  /** 核心摘要，≤3 句（机械检查 brief.summary.max_sentences 的对象）。 */
+  summary?: string;
+  /** 缺失材料清单（与类型 requiredMaterials 分开表达缺失状态）。 */
+  missingMaterials?: string[];
 };
 
 export type MaterialBatchContent = {

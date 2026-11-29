@@ -11,7 +11,7 @@ import type {
   ThesisContent,
 } from "../domain/types.js";
 
-export type BriefInput = { topic: string };
+export type BriefInput = { topic: string; supplied: string[] };
 
 export type MaterialsInput = { topic: string; supplied: string[] };
 
@@ -56,6 +56,9 @@ export const FIXED_BRIEF: CreativeBriefContent = {
   purpose: "让读者判断哪些知识值得维护、哪些应该放手，最后留下能反复调用的少量内容",
   constraints: ["不出现真实公司或个人信息", "不推荐具体付费工具", "每节给一个当天可执行的动作"],
   tone: "克制、具体、少形容词",
+  contentType: "practice_retrospective",
+  typeReason: "围绕作者真实整理经历给出取舍标准与可执行动作，属于实践复盘",
+  summary: "知识库的成本在维护不在收集。用「未来三个月会不会调用」做取舍标准。今天就能做三个动作。",
 };
 
 export const FIXED_MATERIALS: MaterialBatchContent = {
