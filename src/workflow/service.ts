@@ -1,4 +1,11 @@
 /**
+ * [INPUT] `WorkflowStore` 端口、`domain/` 的类型/契约/门禁。
+ * [OUTPUT] `createWorkflowService` 实现 `WorkflowService`；`createInMemoryWorkflowService` 供测试。
+ * [POS] 业务状态的唯一写入者：阶段、产出版本、门禁记录与 Trace 都在这里落库；提交决定在深拷贝上完成，整份成功才写回。
+ * [PROTOCOL] 变更时更新此头部，然后检查 `src/workflow/CLAUDE.md`。
+ */
+
+/**
  * 工作流状态服务：阶段、产出版本、门禁记录和 Trace 的唯一写入者。
  * 提交决定在深拷贝上完成，全部步骤成功后才整份落库，保证失败不留部分状态。
  * 存储由 `WorkflowStore` 提供（内存或 SQLite），本文件不含任何数据库细节。

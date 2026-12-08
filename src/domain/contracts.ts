@@ -1,3 +1,10 @@
+/**
+ * [INPUT] `domain/types` 的产出类型、`domain/content-types` 的类型登记。
+ * [OUTPUT] `validateArtifact` 与 `ValidationResult` / `ValidationIssue`。
+ * [POS] 产出校验契约：各阶段产出进门禁前先在这里校验结构与必填项，是编排层与存储层共同的约束来源。
+ * [PROTOCOL] 变更时更新此头部，然后检查 `src/domain/CLAUDE.md`。
+ */
+
 import type {
   ArtifactContent,
   ArtifactKind,

@@ -1,4 +1,11 @@
 /**
+ * [INPUT] `better-sqlite3` 连接、`WorkflowStore` 端口契约、`domain/types` 的会话与版本类型。
+ * [OUTPUT] `openWorkflowDatabase`、`createSqliteStore`。
+ * [POS] 存储实现层：整份会话在一次事务里替换写入，可同时写稳定 checkpoint 行；业务正文以文件为权威，库里只存状态、指纹与 Trace。
+ * [PROTOCOL] 变更时更新此头部，然后检查 `src/store/CLAUDE.md` 与 `src/store/schema.ts` 的列契约。
+ */
+
+/**
  * SQLite 存储适配器：整份会话在一次事务里替换写入，可同时写稳定 checkpoint 行（ADR 0012）。
  * 业务正文以文件为权威，这里只存版本状态、指纹与 Trace。
  */

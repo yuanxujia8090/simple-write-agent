@@ -1,3 +1,10 @@
+/**
+ * [INPUT] 命令行参数、配置（`config/`）、工作区（`workspace/`）、模型实现（`model/` 或 `agent/fixed-model`）、检索（`search/`）、风格包（`style/`）。
+ * [OUTPUT] `runCli`：推进门禁循环、调用运行时、返回退出码；`CliDeps` 作为依赖注入点。
+ * [POS] 命令层的唯一主流程，人机交互与门禁循环都收敛在这里，下游全部通过端口调用。
+ * [PROTOCOL] 变更时更新此头部，然后检查 `src/cli/CLAUDE.md` 与 `src/CLAUDE.md`。
+ */
+
 import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";

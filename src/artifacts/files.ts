@@ -1,3 +1,10 @@
+/**
+ * [INPUT] `domain/files` 的端口入参、`shared/errors`。
+ * [OUTPUT] `createFileWriter` 产出 `FileWriter`；`slugify` 生成文件名。
+ * [POS] 文件产物唯一写入实现：大纲、主稿、Markdown 与 HTML 共用命名与「临时文件 + rename」原子写，重名换名不覆盖旧稿。
+ * [PROTOCOL] 变更时更新此头部，然后检查 `src/artifacts/CLAUDE.md`。
+ */
+
 /** 文件产物写入适配器：大纲、主稿、Markdown 导出共用同一套命名、换名与原子写入规则。 */
 
 import { randomBytes } from "node:crypto";

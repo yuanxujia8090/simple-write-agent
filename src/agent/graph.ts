@@ -1,4 +1,11 @@
 /**
+ * [INPUT] `WritingModel`、`FileWriter`、`CheckpointPort`、`WorkflowService`、主题与门禁定义。
+ * [OUTPUT] `createWritingGraph` 与图状态类型（`WritingGraphState`、`GateResume`、`Generated`）。
+ * [POS] 编排核心：五个生成节点交临时候选，五个门禁用 interrupt 暂停；阶段推进不在这里做，只经 `service.commitGateDecision`。
+ * [PROTOCOL] 变更时更新此头部，然后检查 `src/agent/CLAUDE.md` 与 `src/CLAUDE.md`。
+ */
+
+/**
  * 写作编排图：生成节点只交临时候选，门禁用 interrupt 暂停，阶段推进只发生在
  * `service.commitGateDecision`。本阶段用进程内 MemorySaver，不做跨进程恢复。
  */

@@ -1,4 +1,11 @@
 /**
+ * [INPUT] `WorkflowService`、`FileWriter`、`BaseCheckpointSaver`、`CheckpointPort`、模型与风格包。
+ * [OUTPUT] `createGraphRunner` 产出 `GraphRunner`（`start` / `resume`），`getRunnerStyleProfile` 读回风格。
+ * [POS] 图与调用方之间的边界：start 跑到第一个门禁暂停并给出确认包，resume 校验确认指纹后续跑；调用方只看到业务状态，看不到图状态。
+ * [PROTOCOL] 变更时更新此头部，然后检查 `src/agent/CLAUDE.md`。
+ */
+
+/**
  * 运行入口：start 跑到第一个门禁暂停，resume 校验确认指纹后续跑。
  * 图状态与业务状态各存一份，调用方只看到 RunState。
  */

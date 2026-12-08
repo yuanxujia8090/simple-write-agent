@@ -1,4 +1,11 @@
 /**
+ * [INPUT] `ChatPort`（`model/chat.ts`）、`domain/types` 的产出类型、`zod` 模式。
+ * [OUTPUT] `createAiWritingModel` 产出 `WritingModel`；`PROMPTS` 集中各阶段提示词。
+ * [POS] 真实模型实现层：每阶段一次结构化调用，流式与工具事件走 `ChatPort`，本文件不实现 Agent 循环。
+ * [PROTOCOL] 变更时更新此头部，然后检查 `src/model/CLAUDE.md`；提示词属行为变化，需同步设计文档与测试。
+ */
+
+/**
  * 真实模型实现的 `WritingModel`：每个阶段一次结构化调用，prompt 只描述该阶段要产出什么。
  * 工具调用与流式事件走 `ChatPort.streamText`，本文件不自己造 Agent Loop。
  */

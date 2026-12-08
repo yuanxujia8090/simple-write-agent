@@ -1,4 +1,11 @@
 /**
+ * [INPUT] 库文件路径、可选的 `FileWriter`、`Theme`、`WritingModel`、`StyleProfile`。
+ * [OUTPUT] `PersistentRuntime`：`service`（工作流服务）、`runner`（图执行器）、`close`。
+ * [POS] 唯一装配点，把 SQLite 存储、LangGraph 保存器、工作流服务与图执行器接成一个运行时；保存器 `setup()` 在任何事务之前触发。
+ * [PROTOCOL] 变更时更新此头部，然后检查 `src/CLAUDE.md`。
+ */
+
+/**
  * 持久化运行时装配：一个库文件 → 业务存储 + LangGraph SQLite 保存器 + 工作流服务 + 运行入口。
  * 保存器 `setup()` 必须在任何事务之前执行（内部含 PRAGMA），因此集中在这里。
  */
