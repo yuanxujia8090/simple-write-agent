@@ -4,6 +4,10 @@
 
 ---
 
+## 2026-12-15
+
+- GEB 分形文档试点保留（事项 195）：`geb-pilot` 分支提交 `09e561f` 验收通过后，负责人拍板保留。补合并前三件套：[ADR 0016](../adr/0016-geb-fractal-docs.md)（引入决策）、[变更记录](2026-12-15-geb-fractal-docs-pilot.md)（27 文件 483 行新增、16 个 `CLAUDE.md`、10 个 L3 头、`agents.md` §8 协议节）、`agents.md` §3/§8.5 最小修订（`CLAUDE.md` 纳入根目录白名单与命名例外，明确纯真相律只约束 L1/L2/L3）。分支未 push、未合并。
+
 ## 2026-11-14
 
 - P0 编码完成（阶段 2）：内容类型系统（`src/domain/content-types.ts` 8 类型纯数据表）、公共 Markdown 解析模块（`src/shared/md-parse.ts`）、机械检查层（`src/domain/rule-check.ts`，7 条首版规则 + 两层配置 + 豁免白名单）、简报新字段（contentType/typeReason/summary/missingMaterials，旧数据兼容）、导出前机械硬门禁（hard 违规拦下并列出全部违规项）。验证：typecheck 0 错误、292 测试全过、replay 到 exported、build+dist 可运行。[变更记录](2026-11-14-p0-content-type-rule-check.md)
